@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.privatenote-ai/privatenote-mcp",
+  "title": "PrivateNote",
+  "description": "Two-step local secret handoff: pass a file path, approve, then encrypt. Keep plaintext out of chat.",
+  "repository": {
+    "url": "https://github.com/privatenote-ai/privatenote-ai",
+    "source": "github"
+  },
+  "version": "0.5.2",
+  "websiteUrl": "https://privatenote.ai/developers/mcp",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "privatenote-mcp",
+      "version": "0.5.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "PRIVATENOTE_MCP_ALLOWED_ROOTS",
+          "description": "Absolute folders allowed for local input files. Colon-separated on macOS/Linux; semicolon-separated on Windows. Do not enter secret contents.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
