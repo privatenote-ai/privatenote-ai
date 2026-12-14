@@ -18,6 +18,10 @@ These are two user-visible stages; a host with form elicitation may complete bot
 
 **Agent = orchestration. This process = secret handling. You = approval of the exact bytes and destination. Slack / Discord / Teams / email / WhatsApp = delivery.**
 
+## Prepared release 0.5.2
+
+The next server release includes the newer approval summaries: important file/destination/access facts first, exact source paths below, and one approval paragraph. It also adds Registry identity and setup documentation. It is not yet published; the installation commands below continue to use npm 0.5.0.
+
 ## Published version 0.5.0
 
 > Installation below uses the published npm package 0.5.0. This public repository still contains older MCP source; its source build is not equivalent to npm 0.5.0. Use the pinned npm command for the documented two-step workflow.

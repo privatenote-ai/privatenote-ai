@@ -35,7 +35,7 @@ jobs:
       - name: Verify the owner-published npm artifact
         shell: python
         env:
-          EXPECTED_PACKAGE_SHA256: fa035300ced942feca6912fbae490f4c5493b6e363dd5771ce8fb669e7a07c08
+          EXPECTED_PACKAGE_SHA256: 5c5008083d0dff4d6b6b860f3bb198948b3869a6468572a3e7e24fa726c9b1dd
         run: |
           import hashlib, json, os, urllib.request
           name = "io.github.privatenote-ai/privatenote-mcp"
