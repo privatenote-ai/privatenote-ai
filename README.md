@@ -19,16 +19,15 @@ Install the published package with `npx -y privatenote-mcp@0.5.0`. See the [MCP 
 | --- | --- | --- |
 | [MCP](packages/privatenote-mcp/) | `privatenote-mcp` | Path-based secret/file handoff with host approval |
 | [VS Code / Cursor extension](packages/privatenote-vscode/) | `privatenote-vscode` | Encrypt selected text locally without an AI tool call |
-| [Cursor plugin](packages/privatenote-cursor-plugin/) | — | Local MCP configuration prepared for marketplace submission |
 | [CLI](packages/privatenote-cli/) | `privatenote-cli` | Create encrypted links from a terminal |
 | [Chrome](packages/privatenote-chrome/) | `privatenote-chrome` | Create encrypted notes from a page |
 | [Codex plugin](packages/privatenote-codex-plugin/) | — | Existing MCP and skill package; check its current compatibility before use |
 
 The decryption key is carried in the share URL fragment, which browsers do not send in HTTP requests. Read-once and expiry controls limit future retrieval; recipients can retain content after decrypting. See [SECURITY.md](SECURITY.md).
 
-## Registry and marketplace status
+## MCP server registry status
 
-See [DIRECTORY-LISTINGS.md](DIRECTORY-LISTINGS.md) for verified listing status and publication prerequisites. Committing a manifest is preparation, not confirmation of indexing.
+See [DIRECTORY-LISTINGS.md](DIRECTORY-LISTINGS.md) for verified MCP server listing status and publication prerequisites. Cursor and VS Code plugin development and releases are separate work. Committing a manifest is preparation, not confirmation of indexing.
 
 ## Source scope and builds
 

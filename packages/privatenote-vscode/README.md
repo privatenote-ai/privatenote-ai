@@ -6,16 +6,14 @@ Works in VS Code, [Cursor](https://cursor.com), and the [Codex IDE extension](ht
 
 Encryption happens entirely inside the editor on your local machine using `AES-256-GCM`. Only ciphertext reaches the PrivateNote API. The decryption key lives only in the link's URL fragment.
 
-## Keep secrets out of chat
+## Why use this instead of the AI agent?
 
-Pasting a secret into an AI prompt exposes its plaintext to the chat before any encryption tool runs. Use either local workflow instead:
+If you ask an AI agent "send this secret as a PrivateNote", the AI provider's cloud servers read the secret to call the tool. With this extension, the secret never touches the AI at all:
 
-| Method | How the secret is handled |
-| --- | --- |
-| This extension | Select text or use the local composer. The extension encrypts locally and copies the link without invoking an AI tool. |
-| [`privatenote-mcp` 0.5.0](../privatenote-mcp/) | Give the agent a local path, review the exact-file approval, then let the local MCP process encrypt. The agent sees metadata and the returned link, rather than the file's plaintext. Requires MCP form elicitation. |
-
-Both flows return a sensitive bearer link containing the decryption key. Keep it private. Neither flow removes plaintext already pasted into chat or prevents a separate editor/agent tool from reading the source file.
+| Method | Who sees the plaintext? |
+|--------|------------------------|
+| AI agent + MCP | You + your AI provider's servers + your machine |
+| **This extension** | **You + your machine only** |
 
 ## Features
 
