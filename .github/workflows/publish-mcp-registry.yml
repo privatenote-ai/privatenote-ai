@@ -1,0 +1,93 @@
+name: Publish PrivateNote MCP Registry entry
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type io.github.privatenote-ai/privatenote-mcp@0.5.2 to publish
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: privatenote-mcp-registry-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'privatenote-ai/privatenote-ai' && github.ref == 'refs/heads/main' && github.actor == 'marjanskrobot' && inputs.confirm == 'io.github.privatenote-ai/privatenote-mcp@0.5.2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Fetch the exact manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/server.json" \
+            --output server.json
+
+      - name: Verify the owner-published npm artifact
+        shell: python
+        env:
+          EXPECTED_PACKAGE_SHA256: fa035300ced942feca6912fbae490f4c5493b6e363dd5771ce8fb669e7a07c08
+        run: |
+          import hashlib, json, os, urllib.request
+          name = "io.github.privatenote-ai/privatenote-mcp"
+          version = "0.5.2"
+          manifest = json.load(open("server.json"))
+          assert manifest["name"] == name and manifest["version"] == version
+          package = manifest["packages"][0]
+          assert package["identifier"] == "privatenote-mcp"
+          assert package["version"] == version and package["transport"]["type"] == "stdio"
+          with urllib.request.urlopen("https://registry.npmjs.org/privatenote-mcp/0.5.2", timeout=30) as r:
+              npm = json.load(r)
+          assert npm["version"] == version and npm["mcpName"] == name
+          url = "https://registry.npmjs.org/privatenote-mcp/-/privatenote-mcp-0.5.2.tgz"
+          assert npm["dist"]["tarball"] == url
+          with urllib.request.urlopen(url, timeout=30) as r:
+              artifact = r.read()
+          assert hashlib.sha256(artifact).hexdigest() == os.environ["EXPECTED_PACKAGE_SHA256"]
+          print("Verified exact npm package, namespace, version and artifact checksum.")
+
+      - name: Install checksum-pinned official publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.31/mcp-publisher_linux_amd64.tar.gz \
+            --output publisher.tar.gz
+          echo 'ad97f2a32da996c6844e8c3d2b93973a6b1970cb5353cf902c94f7283877c88f  publisher.tar.gz' | sha256sum --check
+          tar xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate server.json
+
+      - name: Authenticate with owner-triggered GitHub OIDC
+        shell: bash
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish Registry metadata
+        shell: bash
+        run: ./mcp-publisher publish server.json
+
+      - name: Confirm Registry readback
+        shell: python
+        run: |
+          import json, time, urllib.request
+          url = "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.privatenote-ai/privatenote-mcp"
+          for attempt in range(4):
+              with urllib.request.urlopen(url, timeout=30) as r:
+                  entries = json.load(r)["servers"]
+              for entry in entries:
+                  server = entry.get("server", entry)
+                  if server.get("name") == "io.github.privatenote-ai/privatenote-mcp" and server.get("version") == "0.5.2":
+                      assert any(p.get("identifier") == "privatenote-mcp" and p.get("version") == "0.5.2" for p in server["packages"])
+                      print("Confirmed official Registry entry io.github.privatenote-ai/privatenote-mcp@0.5.2")
+                      raise SystemExit(0)
+              if attempt < 3:
+                  time.sleep(5)
+          raise SystemExit("Publication readback is unconfirmed; inspect the Registry before retrying publication.")
